@@ -101,7 +101,7 @@ def _roughness(points: list[tuple[float, float]]) -> float:
     """Mean size of the second difference: how wobbly a path is from frame to frame."""
     return statistics.mean(
         math.dist((a[0] - 2 * b[0] + c[0], a[1] - 2 * b[1] + c[1]), (0, 0))
-        for a, b, c in zip(points, points[1:], points[2:])
+        for a, b, c in zip(points, points[1:], points[2:], strict=False)
     )
 
 

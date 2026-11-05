@@ -157,7 +157,7 @@ def _draw_unit(stroke: Stroke, masks: list[np.ndarray], geo: np.ndarray,
         mask[d[:, 1], d[:, 0]] = 255
         return
     fixed = np.round(local * _SCALE).astype(np.int32)
-    for mask, width in zip(masks, _mask_widths(stroke)):
+    for mask, width in zip(masks, _mask_widths(stroke), strict=False):
         if len(fixed) == 1:
             center = (int(fixed[0, 0]), int(fixed[0, 1]))
             cv2.circle(mask, center, max(1, width // 2) * _SCALE, 255, -1, cv2.LINE_AA, _SHIFT)

@@ -5,7 +5,14 @@ import pytest
 
 from airdraw.config import Config
 from airdraw.ui import (
-    Action, DwellSelector, Toasts, Toolbar, ToolbarEvent, draw_help, draw_toast, draw_toolbar,
+    Action,
+    DwellSelector,
+    Toasts,
+    Toolbar,
+    ToolbarEvent,
+    draw_help,
+    draw_toast,
+    draw_toolbar,
 )
 
 COLORS = [(0, 0, 255), (0, 255, 0), (255, 0, 0)]
@@ -107,7 +114,7 @@ def test_buttons_do_not_overlap_and_fit_width():
     for width in (1280, 640, 400):
         tb = make_toolbar(width=width)
         rects = [b.rect for b in tb.buttons]
-        for a, b in zip(rects, rects[1:]):
+        for a, b in zip(rects, rects[1:], strict=False):
             assert a[2] < b[0]
         if width >= 640:
             assert tb.panel_rect[2] < width

@@ -19,8 +19,20 @@ from dataclasses import dataclass
 
 from airdraw.config import Config
 from airdraw.types import (
-    INDEX_MCP, INDEX_PIP, INDEX_TIP, MIDDLE_MCP, MIDDLE_PIP, MIDDLE_TIP, PINKY_MCP,
-    PINKY_PIP, PINKY_TIP, RING_PIP, RING_TIP, THUMB_MCP, THUMB_TIP, WRIST, Gesture,
+    INDEX_PIP,
+    INDEX_TIP,
+    MIDDLE_MCP,
+    MIDDLE_PIP,
+    MIDDLE_TIP,
+    PINKY_MCP,
+    PINKY_PIP,
+    PINKY_TIP,
+    RING_PIP,
+    RING_TIP,
+    THUMB_MCP,
+    THUMB_TIP,
+    WRIST,
+    Gesture,
     HandFrame,
 )
 

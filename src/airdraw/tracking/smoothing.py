@@ -95,7 +95,7 @@ class HandSmoother:
         self._missed = 0
 
     @classmethod
-    def from_config(cls, config) -> "HandSmoother":
+    def from_config(cls, config) -> HandSmoother:
         return cls(
             min_cutoff=config.smoothing_min_cutoff,
             beta=config.smoothing_beta,
@@ -131,7 +131,7 @@ class HandSmoother:
             self._filters = [self._new_pair() for _ in hand.landmarks]
         landmarks = tuple(
             Landmark(fx(lm.x, t), fy(lm.y, t), lm.z)
-            for lm, (fx, fy) in zip(hand.landmarks, self._filters)
+            for lm, (fx, fy) in zip(hand.landmarks, self._filters, strict=False)
         )
         self._last = HandFrame(landmarks=landmarks, handedness=hand.handedness, score=hand.score)
         return self._last

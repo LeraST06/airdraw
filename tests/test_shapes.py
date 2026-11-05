@@ -276,7 +276,7 @@ def test_rectangle_corners_close_to_truth():
     res = recognize(_to_stroke(pts))
     assert res.kind == ShapeKind.RECTANGLE
     got = sorted((round(x), round(y)) for x, y in res.vertices)
-    for (gx, gy), (tx, ty) in zip(got, sorted(corners)):
+    for (gx, gy), (tx, ty) in zip(got, sorted(corners), strict=False):
         assert abs(gx - tx) <= 3 and abs(gy - ty) <= 3
 
 

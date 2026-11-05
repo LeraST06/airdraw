@@ -264,7 +264,7 @@ def _outline(result: ShapeResult, n: int | None = None, spacing: float = 6.0) ->
         return _resample(corners, n + 1)[:-1] if closed else _resample(corners, n)
     # Densify each edge, keeping the exact corners.
     out = [corners[0]]
-    for p, q in zip(corners[:-1], corners[1:]):
+    for p, q in zip(corners[:-1], corners[1:], strict=False):
         steps = max(1, int(math.ceil(np.linalg.norm(q - p) / spacing)))
         for s in range(1, steps + 1):
             out.append(p + (q - p) * s / steps)

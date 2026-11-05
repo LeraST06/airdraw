@@ -6,7 +6,7 @@ Pure logic with no drawing and no clock of its own: the caller passes `now`
 
 from __future__ import annotations
 
-from typing import Hashable
+from collections.abc import Hashable
 
 
 class DwellSelector:

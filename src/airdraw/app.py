@@ -14,13 +14,21 @@ import cv2
 from airdraw.canvas import Brush, Canvas
 from airdraw.config import Config
 from airdraw.gestures import GestureDetector
-from airdraw.tracking.smoothing import HandSmoother
 from airdraw.shapes import snap_last_stroke
+from airdraw.tracking.smoothing import HandSmoother
 from airdraw.tracking.tracker import HandTracker
 from airdraw.types import INDEX_TIP, MIDDLE_MCP, Gesture
 from airdraw.ui import (
-    Action, Toasts, Toolbar, ToolbarEvent, draw_cursor, draw_help, draw_skeleton, draw_status,
-    draw_toast, draw_toolbar,
+    Action,
+    Toasts,
+    Toolbar,
+    ToolbarEvent,
+    draw_cursor,
+    draw_help,
+    draw_skeleton,
+    draw_status,
+    draw_toast,
+    draw_toolbar,
 )
 
 WINDOW = "Air Draw"

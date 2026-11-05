@@ -45,7 +45,7 @@ def _norm(v: Vec3) -> Vec3:
 def _chain(start: Vec3, dirs: list[Vec3], lengths: tuple[float, ...]) -> list[Vec3]:
     pts = [start]
     x, y, z = start
-    for d, length in zip(dirs, lengths):
+    for d, length in zip(dirs, lengths, strict=False):
         dx, dy, dz = _norm(d)
         x, y, z = x + dx * length, y + dy * length, z + dz * length
         pts.append((x, y, z))
