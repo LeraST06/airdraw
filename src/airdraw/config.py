@@ -40,3 +40,10 @@ class Config:
     )
 
     save_dir: Path = PROJECT_ROOT / "drawings"
+
+    # Shape snapping: a finished stroke that looks like a line, circle, ellipse,
+    # rectangle or triangle is replaced by a clean version. Toggle with 'g'.
+    shape_snapping: bool = True
+    shape_min_size: int = 40          # px; smaller strokes are never snapped
+    shape_tolerance: float = 0.03     # max fit error / shape size; lower = stricter
+    shape_axis_snap_deg: float = 8.0  # straighten lines/rectangles this close to level

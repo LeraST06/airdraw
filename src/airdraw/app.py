@@ -14,6 +14,7 @@ import cv2
 from airdraw.canvas import Canvas
 from airdraw.config import Config
 from airdraw.gestures import GestureDetector
+from airdraw.shapes import snap_last_stroke
 from airdraw.tracking.tracker import HandTracker
 from airdraw.types import INDEX_TIP, MIDDLE_MCP, Gesture
 from airdraw.ui import Toolbar, draw_cursor, draw_skeleton, draw_status
@@ -74,7 +75,10 @@ def run(config: Config) -> None:
                         canvas.begin_stroke(toolbar.color, thickness, eraser=eraser)
                     canvas.add_point(cursor)
                 else:
+                    finished = canvas.drawing and not canvas.erasing
                     canvas.end_stroke()
+                    if finished and config.shape_snapping:
+                        snap_last_stroke(canvas, config)
 
                 # Screen.
                 out = canvas.composite(frame)
@@ -98,6 +102,9 @@ def run(config: Config) -> None:
                     canvas.clear()
                 elif key == ord("u"):
                     canvas.undo()
+                elif key == ord("g"):
+                    config.shape_snapping = not config.shape_snapping
+                    print(f"Shape snapping {'on' if config.shape_snapping else 'off'}")
                 elif key == ord("s"):
                     name = datetime.now().strftime("drawing_%Y%m%d_%H%M%S.png")
                     path = canvas.save(config.save_dir / name)
