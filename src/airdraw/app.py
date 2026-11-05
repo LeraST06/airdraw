@@ -69,7 +69,7 @@ def run(config: Config) -> None:
                         toolbar.selected = hit
 
                 # Painting and erasing.
-                if gesture in (Gesture.DRAW, Gesture.ERASE) and cursor is not None:
+                if gesture in (Gesture.DRAW, Gesture.PINCH, Gesture.ERASE) and cursor is not None:
                     eraser = gesture == Gesture.ERASE
                     if not canvas.drawing or canvas.erasing != eraser:
                         thickness = config.eraser_thickness if eraser else config.brush_thickness
@@ -100,7 +100,7 @@ def run(config: Config) -> None:
                     canvas.clear()
                 elif key == ord("u"):
                     canvas.undo()
-                elif key == ord("s"):
+                elif key == ord("s") or detector.entered(Gesture.THUMBS_UP):
                     name = datetime.now().strftime("drawing_%Y%m%d_%H%M%S.png")
                     path = canvas.save(config.save_dir / name)
                     print(f"Saved {path}")
