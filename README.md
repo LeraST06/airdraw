@@ -8,6 +8,9 @@
 Paint in the air with your finger. A webcam and MediaPipe hand tracking turn your hand
 into a brush.
 
+**Try it in your browser, nothing to install: https://airdraw-web-tau.vercel.app/**
+(the browser version lives in [`web/`](web/README.md)).
+
 ## Demo
 
 ![Air Draw demo](docs/demo.gif)

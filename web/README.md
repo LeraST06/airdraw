@@ -1,5 +1,7 @@
 # Air Draw in the browser
 
+**Live: https://airdraw-web-tau.vercel.app/**
+
 The same idea as the Python app, as a static web page anyone can open from a link.
 Plain HTML/CSS/JS, no build step. Hand tracking uses
 [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision)
@@ -61,6 +63,10 @@ tests/                  node --test suites; handmaker.js builds fake hands like 
 
 ## Deploy
 
-`.github/workflows/pages.yml` runs the tests and publishes this folder to GitHub Pages
+**Vercel** (the live link above): the project is imported from this repo with
+**Root Directory** set to `web` and **Framework Preset** set to **Other** (no build command).
+Every push to `main` redeploys it, and pull requests get preview links.
+
+**GitHub Pages** (optional): `.github/workflows/pages.yml` runs the tests and publishes this folder to GitHub Pages
 on every push to `main` that touches `web/`. One-time setup: repo **Settings → Pages →
 Source: GitHub Actions**. The site is then at `https://<owner>.github.io/<repo>/`.
