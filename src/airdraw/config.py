@@ -75,3 +75,8 @@ class Config:
     )
 
     save_dir: Path = PROJECT_ROOT / "drawings"
+
+    # Canvas: how many strokes undo can go back (older ones become permanent),
+    # and the brush to start with ("pen", "marker", "neon" or "spray").
+    history_limit: int = 50
+    default_brush: str = "pen"

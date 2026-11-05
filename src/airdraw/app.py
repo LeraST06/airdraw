@@ -11,7 +11,7 @@ from datetime import datetime
 
 import cv2
 
-from airdraw.canvas import Canvas
+from airdraw.canvas import Brush, Canvas
 from airdraw.config import Config
 from airdraw.gestures import GestureDetector
 from airdraw.tracking.smoothing import HandSmoother
@@ -29,7 +29,8 @@ def run(config: Config) -> None:
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.height)
 
-    canvas = Canvas(config.width, config.height)
+    canvas = Canvas(config.width, config.height, history_limit=config.history_limit,
+                    brush=Brush(config.default_brush))
     detector = GestureDetector(config.gesture_stable_frames)
     smoother = HandSmoother.from_config(config)
     toolbar = Toolbar(config.palette)
@@ -100,10 +101,22 @@ def run(config: Config) -> None:
                     canvas.clear()
                 elif key == ord("u"):
                     canvas.undo()
+                elif key == ord("r"):
+                    canvas.redo()
+                elif key == ord("b"):
+                    canvas.brush = canvas.brush.next()
+                    print(f"Brush: {canvas.brush.value}")
                 elif key == ord("s") or detector.entered(Gesture.THUMBS_UP):
-                    name = datetime.now().strftime("drawing_%Y%m%d_%H%M%S.png")
-                    path = canvas.save(config.save_dir / name)
-                    print(f"Saved {path}")
+                    stem = config.save_dir / datetime.now().strftime("drawing_%Y%m%d_%H%M%S")
+                    canvas.save(stem.with_suffix(".png"))
+                    canvas.save(stem.with_name(stem.name + "_transparent.png"), transparent=True)
+                    canvas.save_json(stem.with_suffix(".json"))
+                    print(f"Saved {stem}.png, {stem.name}_transparent.png and {stem.name}.json")
+                elif key == ord("o"):
+                    saved = sorted(config.save_dir.glob("drawing_*.json"))
+                    if saved:
+                        canvas.load_json(saved[-1])
+                        print(f"Opened {saved[-1]}")
         finally:
             cap.release()
             cv2.destroyAllWindows()
