@@ -39,4 +39,12 @@ class Config:
         ]
     )
 
+    # Toolbar / UI
+    brush_sizes: tuple[int, ...] = (4, 8, 16)  # small, medium, large
+    default_brush_size: int = 1  # index into brush_sizes
+    dwell_seconds: float = 0.6  # hover this long on a button to select it
+    dwell_grace_seconds: float = 0.15  # brief slips off a button don't reset the ring
+    toolbar_alpha: float = 0.55  # toolbar background opacity
+    toast_seconds: float = 1.5
+
     save_dir: Path = PROJECT_ROOT / "drawings"
