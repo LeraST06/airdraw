@@ -17,9 +17,32 @@ from airdraw.gestures import GestureDetector
 from airdraw.tracking.smoothing import HandSmoother
 from airdraw.tracking.tracker import HandTracker
 from airdraw.types import INDEX_TIP, MIDDLE_MCP, Gesture
-from airdraw.ui import Toolbar, draw_cursor, draw_skeleton, draw_status
+from airdraw.ui import (
+    Action, Toasts, Toolbar, ToolbarEvent, draw_cursor, draw_help, draw_skeleton, draw_status,
+    draw_toast, draw_toolbar,
+)
 
 WINDOW = "Air Draw"
+
+# Keyboard shortcuts that do the same thing as toolbar buttons.
+KEY_ACTIONS = {ord("u"): Action.UNDO, ord("c"): Action.CLEAR, ord("s"): Action.SAVE, ord("e"): Action.ERASER}
+
+
+def handle_action(event: ToolbarEvent, canvas: Canvas, toasts: Toasts, config: Config, now: float) -> None:
+    """React to a toolbar button or shortcut. Color/size/eraser state lives in the Toolbar."""
+    if event.action == Action.UNDO:
+        canvas.undo()
+        toasts.show("Undo", now)
+    elif event.action == Action.CLEAR:
+        canvas.clear()
+        toasts.show("Cleared", now)
+    elif event.action == Action.SAVE:
+        stem = config.save_dir / datetime.now().strftime("drawing_%Y%m%d_%H%M%S")
+        canvas.save(stem.with_suffix(".png"))
+        canvas.save(stem.with_name(stem.name + "_transparent.png"), transparent=True)
+        canvas.save_json(stem.with_suffix(".json"))
+        print(f"Saved {stem}.png (+ transparent PNG and .json)")
+        toasts.show("Saved", now)
 
 
 def run(config: Config) -> None:
@@ -31,9 +54,14 @@ def run(config: Config) -> None:
 
     canvas = Canvas(config.width, config.height, history_limit=config.history_limit,
                     brush=Brush(config.default_brush))
-    detector = GestureDetector(config.gesture_stable_frames)
+    detector = GestureDetector(config=config)
     smoother = HandSmoother.from_config(config)
-    toolbar = Toolbar(config.palette)
+    toolbar = Toolbar(
+        config.palette, config.brush_sizes, width=config.width, dwell_time=config.dwell_seconds,
+        dwell_grace=config.dwell_grace_seconds, selected_size=config.default_brush_size,
+    )
+    toasts = Toasts(config.toast_seconds)
+    show_help = False
     start = time.monotonic()
     last_frame_time = start
     fps = 0.0
@@ -63,17 +91,18 @@ def run(config: Config) -> None:
                     anchor = MIDDLE_MCP if gesture == Gesture.ERASE else INDEX_TIP
                     cursor = hand.point(anchor, config.width, config.height)
 
-                # Hovering over the toolbar picks a color.
-                if gesture == Gesture.HOVER and cursor is not None:
-                    hit = toolbar.hit_test(cursor)
-                    if hit is not None:
-                        toolbar.selected = hit
+                # Pointing at a toolbar button for a moment selects it.
+                pointing = gesture in (Gesture.DRAW, Gesture.PINCH, Gesture.HOVER)
+                event = toolbar.update(cursor, pointing, now)
+                if event is not None:
+                    handle_action(event, canvas, toasts, config, now)
 
-                # Painting and erasing.
-                if gesture in (Gesture.DRAW, Gesture.PINCH, Gesture.ERASE) and cursor is not None:
-                    eraser = gesture == Gesture.ERASE
+                # Painting and erasing (never on top of the toolbar).
+                painting = gesture in (Gesture.DRAW, Gesture.PINCH, Gesture.ERASE)
+                if painting and cursor is not None and not toolbar.contains(cursor):
+                    eraser = gesture == Gesture.ERASE or toolbar.eraser
                     if not canvas.drawing or canvas.erasing != eraser:
-                        thickness = config.eraser_thickness if eraser else config.brush_thickness
+                        thickness = config.eraser_thickness if eraser else toolbar.brush_thickness
                         canvas.begin_stroke(toolbar.color, thickness, eraser=eraser)
                     canvas.add_point(cursor)
                 else:
@@ -83,40 +112,42 @@ def run(config: Config) -> None:
                 out = canvas.composite(frame)
                 if hand is not None:
                     draw_skeleton(out, hand)
-                toolbar.draw(out)
+                draw_toolbar(out, toolbar, config.toolbar_alpha)
                 if cursor is not None:
-                    radius = config.eraser_thickness // 2 if gesture == Gesture.ERASE else config.brush_thickness
-                    draw_cursor(out, cursor, gesture, toolbar.color, radius)
+                    erasing = gesture == Gesture.ERASE or (gesture == Gesture.DRAW and toolbar.eraser)
+                    radius = config.eraser_thickness // 2 if erasing else toolbar.brush_thickness
+                    draw_cursor(out, cursor, gesture, toolbar.color, radius, eraser=toolbar.eraser)
                 dt = now - last_frame_time
                 last_frame_time = now
                 if dt > 0:
                     fps = 0.9 * fps + 0.1 * (1.0 / dt)
                 draw_status(out, gesture, fps)
+                draw_toast(out, toasts, now)
+                if show_help:
+                    draw_help(out)
                 cv2.imshow(WINDOW, out)
 
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q"):
                     break
-                if key == ord("c"):
-                    canvas.clear()
-                elif key == ord("u"):
-                    canvas.undo()
+                if key == ord("h"):
+                    show_help = not show_help
+                elif key in KEY_ACTIONS:
+                    handle_action(toolbar.select(KEY_ACTIONS[key]), canvas, toasts, config, now)
                 elif key == ord("r"):
                     canvas.redo()
+                    toasts.show("Redo", now)
                 elif key == ord("b"):
                     canvas.brush = canvas.brush.next()
-                    print(f"Brush: {canvas.brush.value}")
-                elif key == ord("s") or detector.entered(Gesture.THUMBS_UP):
-                    stem = config.save_dir / datetime.now().strftime("drawing_%Y%m%d_%H%M%S")
-                    canvas.save(stem.with_suffix(".png"))
-                    canvas.save(stem.with_name(stem.name + "_transparent.png"), transparent=True)
-                    canvas.save_json(stem.with_suffix(".json"))
-                    print(f"Saved {stem}.png, {stem.name}_transparent.png and {stem.name}.json")
+                    toasts.show(f"Brush: {canvas.brush.value}", now)
                 elif key == ord("o"):
                     saved = sorted(config.save_dir.glob("drawing_*.json"))
                     if saved:
                         canvas.load_json(saved[-1])
-                        print(f"Opened {saved[-1]}")
+                        toasts.show(f"Opened {saved[-1].name}", now)
+                # Holding a thumbs-up saves, same as the save button.
+                if detector.entered(Gesture.THUMBS_UP):
+                    handle_action(toolbar.select(Action.SAVE), canvas, toasts, config, now)
         finally:
             cap.release()
             cv2.destroyAllWindows()
