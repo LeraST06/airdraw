@@ -15,6 +15,7 @@ from airdraw.canvas import Brush, Canvas
 from airdraw.config import Config
 from airdraw.gestures import GestureDetector
 from airdraw.tracking.smoothing import HandSmoother
+from airdraw.shapes import snap_last_stroke
 from airdraw.tracking.tracker import HandTracker
 from airdraw.types import INDEX_TIP, MIDDLE_MCP, Gesture
 from airdraw.ui import (
@@ -106,7 +107,10 @@ def run(config: Config) -> None:
                         canvas.begin_stroke(toolbar.color, thickness, eraser=eraser)
                     canvas.add_point(cursor)
                 else:
+                    finished = canvas.drawing and not canvas.erasing
                     canvas.end_stroke()
+                    if finished and config.shape_snapping:
+                        snap_last_stroke(canvas, config)
 
                 # Screen.
                 out = canvas.composite(frame)
@@ -145,6 +149,9 @@ def run(config: Config) -> None:
                     if saved:
                         canvas.load_json(saved[-1])
                         toasts.show(f"Opened {saved[-1].name}", now)
+                elif key == ord("g"):
+                    config.shape_snapping = not config.shape_snapping
+                    toasts.show(f"Shape snapping {'on' if config.shape_snapping else 'off'}", now)
                 # Holding a thumbs-up saves, same as the save button.
                 if detector.entered(Gesture.THUMBS_UP):
                     handle_action(toolbar.select(Action.SAVE), canvas, toasts, config, now)
