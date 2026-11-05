@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Air Draw</title>
+  <meta name="description" content="Paint in the air with your index finger, using your webcam. Runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%233ca0ff'/><path d='M30 62 Q45 25 70 38' stroke='white' stroke-width='9' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>Air Draw</h1>
+      <p class="status" aria-live="polite">
+        <span id="gesture" class="badge">camera off</span>
+        <span id="fps" class="muted"></span>
+      </p>
+    </header>
+
+    <div class="stage idle" id="stage">
+      <canvas id="view" aria-label="Camera view with your drawing"></canvas>
+
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Tools" hidden>
+        <div class="group" id="colors"></div>
+        <div class="group" id="sizes"></div>
+        <div class="group">
+          <button class="tool icon" data-action="snap" title="Shape snapping (G)" aria-label="Shape snapping" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><path d="M4 18 L12 5 L20 18 Z" /><circle cx="12" cy="13.5" r="3" /></svg>
+          </button>
+          <button class="tool icon" data-action="undo" title="Undo (U)" aria-label="Undo">
+            <svg viewBox="0 0 24 24"><path d="M9 7H4V2M4 7a9 9 0 1 1-1 7" /></svg>
+          </button>
+          <button class="tool icon" data-action="clear" title="Clear (C)" aria-label="Clear">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
+          </button>
+          <button class="tool icon" data-action="save" title="Download PNG (S)" aria-label="Download as PNG">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="intro" id="intro">
+        <div class="card">
+          <h2>Paint in the air</h2>
+          <ul class="gestures">
+            <li><span class="g">☝️</span><b>Index finger</b> draw</li>
+            <li><span class="g">✌️</span><b>Index + middle</b> move without drawing</li>
+            <li><span class="g">🖐️</span><b>Open palm</b> erase</li>
+            <li><span class="g">⭕</span><b>Draw a line, circle, rectangle or triangle</b>: it snaps to a clean shape</li>
+            <li><span class="g">👉</span><b>Point at a button</b> for ~0.6 s (index, or index + middle) to pick it</li>
+          </ul>
+          <button id="start" class="primary">Start camera</button>
+          <p id="error" class="error" role="alert" hidden></p>
+          <p class="muted small">Video stays on your device. Hand tracking runs in your browser with MediaPipe.</p>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <footer class="bottom muted small">
+      Keys: <kbd>U</kbd> undo · <kbd>C</kbd> clear · <kbd>S</kbd> download · <kbd>G</kbd> shape snapping ·
+      You can also click the buttons.
+    </footer>
+  </main>
+
+  <video id="video" playsinline muted hidden></video>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
