@@ -25,6 +25,16 @@ class Config:
     # Frames a new gesture must hold before it takes effect (reduces flicker).
     gesture_stable_frames: int = 3
 
+    # Cursor smoothing (One Euro filter on every landmark, see tracking/smoothing.py).
+    smoothing_enabled: bool = True
+    smoothing_min_cutoff: float = 1.0  # Hz when still; lower = steadier but laggier
+    smoothing_beta: float = 20.0       # higher = less lag on fast moves
+    smoothing_d_cutoff: float = 1.0    # Hz, for the speed estimate
+    # Jump (normalized units) that counts as a new hand: reset instead of sliding over.
+    smoothing_reset_distance: float = 0.25
+    # Missed detections in a row to ignore before the hand counts as gone.
+    lost_hand_grace_frames: int = 3
+
     brush_thickness: int = 8
     eraser_thickness: int = 60
     palette: list[Color] = field(

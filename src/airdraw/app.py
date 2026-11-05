@@ -14,6 +14,7 @@ import cv2
 from airdraw.canvas import Canvas
 from airdraw.config import Config
 from airdraw.gestures import GestureDetector
+from airdraw.tracking.smoothing import HandSmoother
 from airdraw.tracking.tracker import HandTracker
 from airdraw.types import INDEX_TIP, MIDDLE_MCP, Gesture
 from airdraw.ui import Toolbar, draw_cursor, draw_skeleton, draw_status
@@ -30,6 +31,7 @@ def run(config: Config) -> None:
 
     canvas = Canvas(config.width, config.height)
     detector = GestureDetector(config.gesture_stable_frames)
+    smoother = HandSmoother.from_config(config)
     toolbar = Toolbar(config.palette)
     start = time.monotonic()
     last_frame_time = start
@@ -52,7 +54,7 @@ def run(config: Config) -> None:
 
                 now = time.monotonic()
                 hands = tracker.process(frame, int((now - start) * 1000))
-                hand = hands[0] if hands else None
+                hand = smoother.update(hands[0] if hands else None, now)
                 gesture = detector.update(hand)
 
                 cursor = None
