@@ -22,16 +22,17 @@ ACCENT: Color = (255, 200, 80)  # light blue (BGR)
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 HELP_LINES: tuple[tuple[str, str], ...] = (
-    ("Index finger up", "Draw"),
+    ("Index finger up / pinch", "Draw"),
     ("Index + middle up", "Move without drawing"),
     ("Open palm", "Erase"),
     ("Fist", "Pause"),
+    ("Thumbs up (hold)", "Save"),
     ("Point at a button ~0.6 s", "Select it"),
     ("", ""),
-    ("[h]", "Show / hide this help"),
-    ("[u] [c] [s]", "Undo, clear, save"),
-    ("[e]", "Toggle eraser"),
-    ("[q]", "Quit"),
+    ("[u] [r]", "Undo, redo"),
+    ("[c] [s] [o]", "Clear, save, open last"),
+    ("[b] [e] [g]", "Next brush, eraser, shape snap"),
+    ("[h] [q]", "Help, quit"),
 )
 
 
