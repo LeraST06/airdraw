@@ -11,9 +11,9 @@ File format: one JSON object per line:
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 from airdraw.types import HandFrame, Landmark
 
@@ -28,7 +28,7 @@ def hand_to_dict(hand: HandFrame) -> dict:
     return {
         "handedness": hand.handedness,
         "score": round(hand.score, 4),
-        "landmarks": [[round(l.x, 5), round(l.y, 5), round(l.z, 5)] for l in hand.landmarks],
+        "landmarks": [[round(lm.x, 5), round(lm.y, 5), round(lm.z, 5)] for lm in hand.landmarks],
     }
 
 
@@ -52,7 +52,7 @@ class Recorder:
     def close(self) -> None:
         self._file.close()
 
-    def __enter__(self) -> "Recorder":
+    def __enter__(self) -> Recorder:
         return self
 
     def __exit__(self, *exc) -> None:

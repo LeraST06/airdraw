@@ -9,8 +9,21 @@ from __future__ import annotations
 import math
 
 from airdraw.types import (
-    INDEX_PIP, INDEX_TIP, MIDDLE_PIP, MIDDLE_TIP, PINKY_MCP, PINKY_PIP, PINKY_TIP,
-    RING_PIP, RING_TIP, THUMB_IP, THUMB_TIP, WRIST, Gesture, HandFrame, Landmark,
+    INDEX_PIP,
+    INDEX_TIP,
+    MIDDLE_PIP,
+    MIDDLE_TIP,
+    PINKY_MCP,
+    PINKY_PIP,
+    PINKY_TIP,
+    RING_PIP,
+    RING_TIP,
+    THUMB_IP,
+    THUMB_TIP,
+    WRIST,
+    Gesture,
+    HandFrame,
+    Landmark,
 )
 
 

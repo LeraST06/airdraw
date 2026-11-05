@@ -63,7 +63,7 @@ class HandTracker:
     def close(self) -> None:
         self._landmarker.close()
 
-    def __enter__(self) -> "HandTracker":
+    def __enter__(self) -> HandTracker:
         return self
 
     def __exit__(self, *exc) -> None:

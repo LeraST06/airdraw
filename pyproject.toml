@@ -5,6 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "airdraw"
 version = "0.1.0"
+readme = "README.md"
+license = { file = "LICENSE" }
 description = "Draw in the air with your hand, using a webcam and MediaPipe hand tracking."
 requires-python = ">=3.10"
 dependencies = [
@@ -14,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "ruff>=0.6"]
 
 [project.scripts]
 airdraw = "airdraw.app:main"
@@ -25,3 +27,16 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# Light set: real errors, import order, a few bug-prone patterns, modern syntax.
+select = ["E", "F", "W", "I", "B", "UP"]
+# Long lines are allowed; readability wins over a hard limit.
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["airdraw"]
