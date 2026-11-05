@@ -52,3 +52,5 @@ class Gesture(Enum):
     DRAW = "draw"    # only index finger up: paint
     HOVER = "hover"  # index + middle up: move cursor without painting, pick tools
     ERASE = "erase"  # open palm: erase under the palm
+    PINCH = "pinch"  # thumb tip touching index tip: alternative way to paint
+    THUMBS_UP = "thumbs_up"  # fist with thumb pointing up: save
