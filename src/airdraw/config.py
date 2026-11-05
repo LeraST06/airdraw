@@ -5,9 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from airdraw.types import Color
 
-Color = tuple[int, int, int]  # BGR, as OpenCV uses
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 @dataclass
@@ -36,12 +36,6 @@ class Config:
     # Thumb extended: thumb tip vs thumb knuckle, measured from the pinky knuckle.
     thumb_extend_on: float = 1.15
     thumb_extend_off: float = 1.0
-    # Pinch: thumb tip to index tip, in palm lengths (wrist to middle knuckle).
-    pinch_on: float = 0.3
-    pinch_off: float = 0.45
-    # Index tip must be at least this many palm lengths from the wrist for a pinch
-    # (stops a fist with the thumb near the index from reading as a pinch).
-    pinch_min_index_reach: float = 1.0
     # Thumbs-up: largest angle between the thumb and straight up, in degrees.
     thumbs_up_max_angle: float = 50.0
     # Thumbs-up also needs a closed fist: index tip within this many palm lengths of the wrist.
@@ -76,6 +70,7 @@ class Config:
 
     # Toolbar / UI
     brush_sizes: tuple[int, ...] = (4, 8, 16)  # small, medium, large
+    toolbar_button_size: int = 56  # px; buttons shrink if the frame is too narrow
     default_brush_size: int = 1  # index into brush_sizes
     dwell_seconds: float = 0.6  # hover this long on a button to select it
     dwell_grace_seconds: float = 0.15  # brief slips off a button don't reset the ring

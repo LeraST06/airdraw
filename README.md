@@ -17,21 +17,33 @@ into a brush.
 
 ## Gestures
 
+Drawing is index finger only.
+
 | Gesture | Fingers | What it does |
 |---|---|---|
-| ☝️ Draw | Index finger up | Draws with the current color and brush |
-| ✌️ Hover / select | Index + middle up | Moves the cursor without drawing; hover over a toolbar color to pick it |
-| 🖐️ Erase | Open palm | Erases under your hand |
+| ☝️ Draw | Index finger up | Draws with the current color and brush (erases if the eraser tool is on) |
+| ✌️ Hover | Index + middle up | Moves the cursor without drawing |
+| 🖐️ Erase | Open palm | Erases under your palm |
 | ✊ Pause | Fist | Does nothing, so you can move your hand freely |
+| 👍 Save | Thumbs up (hold ~0.4 s) | Saves the drawing, same as the save button |
+| 👉 Select | Point at a toolbar button for ~0.6 s (index, or index + middle) | A ring fills, then the button is selected |
+
+Toolbar: 7 colors, 3 brush sizes, eraser, undo, clear, save.
 
 ### Keys
 
 | Key | Action |
 |---|---|
-| `q` | Quit |
-| `c` | Clear the canvas |
 | `u` | Undo the last stroke |
-| `s` | Save the drawing as a PNG in `drawings/` |
+| `r` | Redo |
+| `c` | Clear the canvas |
+| `s` | Save to `drawings/`: a PNG on white, a transparent PNG, and a `.json` of the strokes |
+| `o` | Open the most recently saved `.json` drawing |
+| `b` | Next brush (pen, marker, neon, spray) |
+| `e` | Toggle the eraser tool |
+| `g` | Toggle shape snapping (wobbly lines, circles, rectangles, triangles become clean shapes) |
+| `h` | Show or hide the help overlay |
+| `q` | Quit |
 
 ## Setup on macOS
 

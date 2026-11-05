@@ -10,9 +10,10 @@ leaves the device.
 
 | Gesture | Does |
 |---|---|
-| ☝️ Index finger | Draw |
-| ✌️ Index + middle | Move without drawing. Hold over a toolbar button for 0.6 s to press it |
+| ☝️ Index finger | Draw (drawing is index finger only) |
+| ✌️ Index + middle | Move without drawing |
 | 🖐️ Open palm | Erase under the palm |
+| 👉 Point at a toolbar button | Index, or index + middle, for 0.6 s: a ring fills and the button is pressed. The app never paints on the toolbar |
 
 Toolbar: 7 colors, 3 brush sizes, undo, clear, download PNG. Buttons also work with a
 mouse or touch, and keys `U` (undo), `C` (clear), `S` (download).
@@ -46,7 +47,7 @@ js/config.js            all settings (pinned MediaPipe version, palette, sizes, 
 js/gestures.js          fingersUp / classify / GestureDetector (port of the Python detector)
 js/one-euro.js          One Euro filter for the cursor
 js/pipeline.js          landmarks -> debounced gesture + smoothed cursor, lost-hand grace period
-js/dwell.js             toolbar hit-testing and dwell-to-select timing
+js/dwell.js             toolbar hit-testing, dwell-to-select timing, ToolbarDwell (per-frame toolbar logic)
 js/drawing.js           strokes, undo, clear, rendering helpers
 tests/                  node --test suites; handmaker.js builds fake hands like tests/handmaker.py
 ```

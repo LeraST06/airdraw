@@ -14,9 +14,7 @@ import numpy as np
 
 from airdraw.canvas import brushes
 from airdraw.canvas.brushes import Box, Brush
-
-Color = tuple[int, int, int]
-Point = tuple[int, int]
+from airdraw.types import Color, Point
 
 FILE_FORMAT_VERSION = 1
 

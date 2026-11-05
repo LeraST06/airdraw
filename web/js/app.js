@@ -2,7 +2,7 @@
 // The logic lives in the other modules (tested with `node --test`); this file is DOM glue.
 
 import { config } from "./config.js";
-import { DwellSelector, hitTest } from "./dwell.js";
+import { ToolbarDwell } from "./dwell.js";
 import { Drawing, pngFileName, renderStroke, renderStrokes } from "./drawing.js";
 import { Gesture } from "./gestures.js";
 import { HAND_CONNECTIONS, mirrorLandmarks } from "./landmarks.js";
@@ -27,7 +27,7 @@ const pipeline = new HandPipeline({
   graceMs: config.lostHandGraceMs,
   smoothing: config.smoothing,
 });
-const dwell = new DwellSelector(config.dwellMs);
+const dwell = new ToolbarDwell({ dwellMs: config.dwellMs, graceMs: config.dwellGraceMs });
 
 const state = {
   color: 0,
@@ -62,6 +62,7 @@ config.brushSizes.forEach((s, i) => {
   $("sizes").append(b);
 });
 const buttons = [...toolbar.querySelectorAll(".tool")];
+const groups = [...toolbar.querySelectorAll(".group")];
 
 function refreshToolbar() {
   const color = config.palette[state.color].color;
@@ -95,13 +96,13 @@ window.addEventListener("keydown", (e) => {
   else if (key === "s") runAction("save");
 });
 
-/** Toolbar buttons as rects in canvas pixels, for hit-testing the hand cursor. */
-function buttonRects() {
+/** Elements as rects in canvas pixels, for hit-testing the hand cursor. */
+function canvasRects(elements, id) {
   const s = view.getBoundingClientRect();
   const kx = view.width / s.width, ky = view.height / s.height;
-  return buttons.map((b) => {
-    const r = b.getBoundingClientRect();
-    return { id: b.dataset.action, x: (r.left - s.left) * kx, y: (r.top - s.top) * ky, w: r.width * kx, h: r.height * ky };
+  return elements.map((el, i) => {
+    const r = el.getBoundingClientRect();
+    return { id: id(el, i), x: (r.left - s.left) * kx, y: (r.top - s.top) * ky, w: r.width * kx, h: r.height * ky };
   });
 }
 
@@ -237,14 +238,19 @@ function frame() {
   const { width: w, height: h } = view;
   const { gesture, cursor, settled } = pipeline.update(landmarks, now, w, h);
 
-  // Hovering over the toolbar presses buttons after a short dwell.
-  const target = gesture === Gesture.HOVER ? hitTest(cursor, buttonRects(), 4) : null;
-  const d = dwell.update(target, now);
+  // Pointing at a toolbar button (index, or index + middle) presses it after a short dwell.
+  const d = dwell.update({
+    gesture,
+    cursor,
+    buttons: canvasRects(buttons, (b) => b.dataset.action),
+    panels: canvasRects(groups, (_, i) => `group:${i}`),
+    timeMs: now,
+  });
   showDwell(d.target, d.progress);
   if (d.fired) runAction(d.fired);
 
-  // Painting and erasing.
-  if ((gesture === Gesture.DRAW || gesture === Gesture.ERASE) && cursor) {
+  // Painting and erasing (never on top of the toolbar).
+  if ((gesture === Gesture.DRAW || gesture === Gesture.ERASE) && cursor && !d.overToolbar) {
     const eraser = gesture === Gesture.ERASE;
     if (!drawing.drawing || drawing.erasing !== eraser) {
       drawing.beginStroke({

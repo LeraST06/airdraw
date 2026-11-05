@@ -9,10 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
+from airdraw.types import Color, Point
 from airdraw.ui.dwell import DwellSelector
 
-Color = tuple[int, int, int]
-Point = tuple[int, int]
 Rect = tuple[int, int, int, int]  # x0, y0, x1, y1 (inclusive)
 
 

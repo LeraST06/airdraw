@@ -50,7 +50,6 @@ class HandMeasures:
     """The raw numbers the gesture rules look at (handy for tuning thresholds)."""
 
     extension: tuple[float, float, float, float, float]  # thumb..pinky, >1 means straighter
-    pinch: float        # thumb tip to index tip, in palm lengths
     index_reach: float  # index tip to wrist, in palm lengths
     thumb_angle: float  # degrees between the thumb and straight up in the image
     hand_size: float    # palm length (wrist to middle knuckle)
@@ -58,10 +57,9 @@ class HandMeasures:
 
 @dataclass(frozen=True)
 class HandPose:
-    """Which fingers are extended, and whether the hand is pinching."""
+    """Which fingers are extended, plus the extra checks thumbs-up needs."""
 
     fingers: Fingers
-    pinching: bool
     thumb_up: bool  # thumb points up in the image (within Config.thumbs_up_max_angle)
     fist: bool = False  # index folded into the palm (Config.thumbs_up_max_index_reach)
 
@@ -99,7 +97,6 @@ def measure(hand: HandFrame, config: Config | None = None) -> HandMeasures:
 
     return HandMeasures(
         extension=(thumb, *others),
-        pinch=_dist(p[THUMB_TIP], p[INDEX_TIP]) / size,
         index_reach=_dist(p[INDEX_TIP], wrist) / size,
         thumb_angle=thumb_angle,
         hand_size=size,
@@ -113,13 +110,6 @@ def _above(value: float, on: float, off: float, was: bool | None) -> bool:
     return value > (off if was else on)
 
 
-def _below(value: float, on: float, off: float, was: bool | None) -> bool:
-    """Like _above, for values that switch on when they get small (pinch distance)."""
-    if was is None:
-        return value < (on + off) / 2
-    return value < (off if was else on)
-
-
 def read_pose(m: HandMeasures, config: Config | None = None,
               previous: HandPose | None = None) -> HandPose:
     """Turn measurements into a pose, using `previous` for hysteresis (None = no history)."""
@@ -130,13 +120,8 @@ def read_pose(m: HandMeasures, config: Config | None = None,
         *(_above(m.extension[i], cfg.finger_extend_on, cfg.finger_extend_off, was[i])
           for i in range(1, 5)),
     )
-    pinching = (
-        _below(m.pinch, cfg.pinch_on, cfg.pinch_off, previous.pinching if previous else None)
-        and m.index_reach >= cfg.pinch_min_index_reach
-    )
     return HandPose(
         fingers,
-        pinching,
         thumb_up=m.thumb_angle <= cfg.thumbs_up_max_angle,
         fist=m.index_reach <= cfg.thumbs_up_max_index_reach,
     )
@@ -144,8 +129,6 @@ def read_pose(m: HandMeasures, config: Config | None = None,
 
 def classify_pose(pose: HandPose) -> Gesture:
     thumb, index, middle, ring, pinky = pose.fingers
-    if pose.pinching:
-        return Gesture.PINCH
     if index and middle and ring and pinky:
         return Gesture.ERASE
     if index and middle and not ring and not pinky:

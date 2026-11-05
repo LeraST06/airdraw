@@ -8,12 +8,9 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from airdraw.types import HAND_CONNECTIONS, Gesture, HandFrame
+from airdraw.types import HAND_CONNECTIONS, Color, Gesture, HandFrame, Point
 from airdraw.ui.toast import Toasts
 from airdraw.ui.toolbar import Action, Button, Toolbar
-
-Color = tuple[int, int, int]
-Point = tuple[int, int]
 
 WHITE: Color = (255, 255, 255)
 DARK: Color = (32, 32, 32)
@@ -22,7 +19,7 @@ ACCENT: Color = (255, 200, 80)  # light blue (BGR)
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 HELP_LINES: tuple[tuple[str, str], ...] = (
-    ("Index finger up / pinch", "Draw"),
+    ("Index finger up", "Draw"),
     ("Index + middle up", "Move without drawing"),
     ("Open palm", "Erase"),
     ("Fist", "Pause"),

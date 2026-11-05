@@ -66,7 +66,8 @@ def run(config: Config) -> None:
     detector = GestureDetector(config=config)
     smoother = HandSmoother.from_config(config)
     toolbar = Toolbar(
-        config.palette, config.brush_sizes, width=config.width, dwell_time=config.dwell_seconds,
+        config.palette, config.brush_sizes, width=config.width,
+        button_size=config.toolbar_button_size, dwell_time=config.dwell_seconds,
         dwell_grace=config.dwell_grace_seconds, selected_size=config.default_brush_size,
     )
     toasts = Toasts(config.toast_seconds)
@@ -101,18 +102,19 @@ def run(config: Config) -> None:
                     cursor = hand.point(anchor, config.width, config.height)
 
                 # Pointing at a toolbar button for a moment selects it.
-                pointing = gesture in (Gesture.DRAW, Gesture.PINCH, Gesture.HOVER)
+                pointing = gesture in (Gesture.DRAW, Gesture.HOVER)
                 event = toolbar.update(cursor, pointing, now)
                 if event is not None:
                     handle_action(event, canvas, toasts, config, now)
 
                 # Painting and erasing (never on top of the toolbar).
-                painting = gesture in (Gesture.DRAW, Gesture.PINCH, Gesture.ERASE)
+                # Open palm always erases; the index finger erases when the eraser tool is on.
+                painting = gesture in (Gesture.DRAW, Gesture.ERASE)
+                erasing = gesture == Gesture.ERASE or (gesture == Gesture.DRAW and toolbar.eraser)
                 if painting and cursor is not None and not toolbar.contains(cursor):
-                    eraser = gesture == Gesture.ERASE or toolbar.eraser
-                    if not canvas.drawing or canvas.erasing != eraser:
-                        thickness = config.eraser_thickness if eraser else toolbar.brush_thickness
-                        canvas.begin_stroke(toolbar.color, thickness, eraser=eraser)
+                    if not canvas.drawing or canvas.erasing != erasing:
+                        thickness = config.eraser_thickness if erasing else toolbar.brush_thickness
+                        canvas.begin_stroke(toolbar.color, thickness, eraser=erasing)
                     canvas.add_point(cursor)
                 else:
                     finished = canvas.drawing and not canvas.erasing
@@ -126,7 +128,6 @@ def run(config: Config) -> None:
                     draw_skeleton(out, hand)
                 draw_toolbar(out, toolbar, config.toolbar_alpha)
                 if cursor is not None:
-                    erasing = gesture == Gesture.ERASE or (gesture == Gesture.DRAW and toolbar.eraser)
                     radius = config.eraser_thickness // 2 if erasing else toolbar.brush_thickness
                     draw_cursor(out, cursor, gesture, toolbar.color, radius, eraser=toolbar.eraser)
                 dt = now - last_frame_time

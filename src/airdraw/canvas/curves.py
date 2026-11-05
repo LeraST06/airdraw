@@ -12,7 +12,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-Point = tuple[int, int]
+from airdraw.types import Point
 
 ALPHA = 0.5  # 0.5 = centripetal Catmull-Rom (no cusps or self-loops)
 _EPS = 1e-6

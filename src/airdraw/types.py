@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
+Color = tuple[int, int, int]  # BGR, as OpenCV uses
+Point = tuple[int, int]  # pixel position (x, y)
+
 # MediaPipe hand landmark indices (21 points per hand).
 WRIST = 0
 THUMB_CMC, THUMB_MCP, THUMB_IP, THUMB_TIP = 1, 2, 3, 4
@@ -51,5 +54,4 @@ class Gesture(Enum):
     DRAW = "draw"    # only index finger up: paint
     HOVER = "hover"  # index + middle up: move cursor without painting, pick tools
     ERASE = "erase"  # open palm: erase under the palm
-    PINCH = "pinch"  # thumb tip touching index tip: alternative way to paint
     THUMBS_UP = "thumbs_up"  # fist with thumb pointing up: save

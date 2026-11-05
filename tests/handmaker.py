@@ -6,8 +6,6 @@
     make_hand(..., angle=45)                   # rotated in the image plane
     make_hand(..., pitch=60, yaw=-40)          # tilted toward/away from the camera
     make_hand(..., handedness="Left")          # left hand (mirror image of a right hand)
-    make_hand(pinch=True)                      # thumb tip touching index tip
-    make_hand(pinch=True, pinch_gap=0.08)      # pinch pose, tips 0.08 apart
     make_thumbs_up()                           # fist with the thumb pointing up
     make_hand(..., aspect=16 / 9)              # landmarks as MediaPipe gives them for a 16:9 frame
 
@@ -30,9 +28,6 @@ _MCP = [(-0.06, -0.06), (-0.035, -0.16), (0.0, -0.17), (0.035, -0.16), (0.065, -
 # Bone lengths per finger: (mcp->pip, pip->dip, dip->tip)
 _BONES = [(0.04, 0.035, 0.03), (0.05, 0.03, 0.025), (0.055, 0.035, 0.028),
           (0.05, 0.032, 0.025), (0.04, 0.025, 0.022)]
-
-# Index finger bent toward the thumb and the camera, as in a pinch: bone directions.
-_PINCH_INDEX = [(-0.15, -0.85, -0.5), (-0.4, -0.3, -0.87), (-0.5, 0.3, -0.8)]
 
 Vec3 = tuple[float, float, float]
 
@@ -66,8 +61,6 @@ def make_hand(
     pitch: float = 0.0,
     yaw: float = 0.0,
     mirror: bool | None = None,
-    pinch: bool = False,
-    pinch_gap: float = 0.0,
     thumb_dir: tuple[float, float] = (-0.8, -0.6),
     curl: float = 1.0,
     aspect: float = 1.0,
@@ -78,7 +71,6 @@ def make_hand(
     pitch: tilt around the hand's side-to-side axis, degrees (fingertips toward/away from camera).
     yaw: turn around the finger axis, degrees (palm turns sideways).
     mirror: flip left/right. Defaults to True for handedness="Left".
-    pinch: index bends toward the thumb and the thumb tip meets it (pinch_gap apart).
     thumb_dir: direction of an extended thumb, in hand coordinates.
     curl: how far curled fingers fold (1.0 = full fist, 0.5 = half bent).
     aspect: frame width / height. Landmark x and z are divided by it, like MediaPipe's
@@ -89,9 +81,7 @@ def make_hand(
 
     for f in range(1, 5):
         mx, my = _MCP[f]
-        if f == 1 and pinch:
-            dirs = list(_PINCH_INDEX)
-        elif up[f]:
+        if up[f]:
             dirs = [(0.0, -1.0, 0.0)] * 3
         else:
             # Curl: each bone turns further back, folding toward the camera (palm side).
@@ -104,21 +94,9 @@ def make_hand(
             pts[1 + f * 4 + k] = p
 
     cmc = (_MCP[0][0], _MCP[0][1], 0.0)
-    if pinch:
-        # Thumb reaches over to the index tip, bowing outward a little.
-        tip = pts[8]
-        target = (tip[0] - pinch_gap, tip[1], tip[2])
-        thumb_pts = [cmc]
-        for t, bulge in ((0.4, 0.02), (0.72, 0.015), (1.0, 0.0)):
-            thumb_pts.append((
-                cmc[0] + (target[0] - cmc[0]) * t - bulge,
-                cmc[1] + (target[1] - cmc[1]) * t,
-                cmc[2] + (target[2] - cmc[2]) * t,
-            ))
-    else:
-        # Extended: out sideways (away from the pinky). Tucked: across the palm.
-        tdx, tdy = thumb_dir if up[0] else (0.7, -0.4)
-        thumb_pts = _chain(cmc, [(tdx, tdy, 0.0)] * 3, _BONES[0])
+    # Extended: out sideways (away from the pinky). Tucked: across the palm.
+    tdx, tdy = thumb_dir if up[0] else (0.7, -0.4)
+    thumb_pts = _chain(cmc, [(tdx, tdy, 0.0)] * 3, _BONES[0])
     for k, p in enumerate(thumb_pts):
         pts[1 + k] = p
 

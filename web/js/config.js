@@ -25,8 +25,10 @@ export const config = {
   // One Euro filter for the cursor, in canvas pixels (see js/one-euro.js).
   smoothing: { minCutoff: 1.2, beta: 0.012, dCutoff: 1.0 },
 
-  // Hover (index + middle) on a toolbar button this long to press it.
+  // Point (index, or index + middle) at a toolbar button this long to press it.
   dwellMs: 600,
+  // Brief slips off a button (cursor jitter) shorter than this don't reset the ring.
+  dwellGraceMs: 150,
 
   // Same colors as the Python app's palette.
   palette: [
