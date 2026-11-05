@@ -46,6 +46,14 @@ export const config = {
     { name: "Large", size: 16 },
   ],
   defaultBrush: 1,
+
+  // Shape snapping (js/shapes.js, same thresholds as the Python Config): a finished
+  // stroke that looks like a line, circle, ellipse, rectangle or triangle becomes a
+  // clean one. Toggle with G or the toolbar button. Sizes are in px at 1280 wide.
+  shapeSnapping: true,
+  shapeMinSize: 40,        // px; smaller strokes are never snapped
+  shapeTolerance: 0.03,    // max fit error / shape size; lower = stricter
+  shapeAxisSnapDeg: 8,     // straighten lines/rectangles this close to level
   eraserSize: 60,
   saveBackground: "#ffffff",
 };

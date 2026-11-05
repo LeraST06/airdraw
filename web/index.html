@@ -25,6 +25,9 @@
         <div class="group" id="colors"></div>
         <div class="group" id="sizes"></div>
         <div class="group">
+          <button class="tool icon" data-action="snap" title="Shape snapping (G)" aria-label="Shape snapping" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><path d="M4 18 L12 5 L20 18 Z" /><circle cx="12" cy="13.5" r="3" /></svg>
+          </button>
           <button class="tool icon" data-action="undo" title="Undo (U)" aria-label="Undo">
             <svg viewBox="0 0 24 24"><path d="M9 7H4V2M4 7a9 9 0 1 1-1 7" /></svg>
           </button>
@@ -44,6 +47,7 @@
             <li><span class="g">☝️</span><b>Index finger</b> draw</li>
             <li><span class="g">✌️</span><b>Index + middle</b> move without drawing</li>
             <li><span class="g">🖐️</span><b>Open palm</b> erase</li>
+            <li><span class="g">⭕</span><b>Draw a line, circle, rectangle or triangle</b>: it snaps to a clean shape</li>
             <li><span class="g">👉</span><b>Point at a button</b> for ~0.6 s (index, or index + middle) to pick it</li>
           </ul>
           <button id="start" class="primary">Start camera</button>
@@ -56,7 +60,7 @@
     </div>
 
     <footer class="bottom muted small">
-      Keys: <kbd>U</kbd> undo · <kbd>C</kbd> clear · <kbd>S</kbd> download ·
+      Keys: <kbd>U</kbd> undo · <kbd>C</kbd> clear · <kbd>S</kbd> download · <kbd>G</kbd> shape snapping ·
       You can also click the buttons.
     </footer>
   </main>

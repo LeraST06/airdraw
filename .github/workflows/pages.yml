@@ -5,9 +5,9 @@ name: Deploy web to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", ".github/workflows/pages.yml", "src/airdraw/shapes/**", "src/airdraw/config.py"]
   pull_request:
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", ".github/workflows/pages.yml", "src/airdraw/shapes/**", "src/airdraw/config.py"]
   workflow_dispatch:
 
 permissions:

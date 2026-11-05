@@ -7,6 +7,7 @@ import { Drawing, pngFileName, renderStroke, renderStrokes } from "./drawing.js"
 import { Gesture } from "./gestures.js";
 import { HAND_CONNECTIONS, mirrorLandmarks } from "./landmarks.js";
 import { HandPipeline } from "./pipeline.js";
+import { snapLastStroke } from "./shapes.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");
@@ -32,6 +33,7 @@ const dwell = new ToolbarDwell({ dwellMs: config.dwellMs, graceMs: config.dwellG
 const state = {
   color: 0,
   brush: config.defaultBrush,
+  snapping: config.shapeSnapping,
   scale: 1, // brush sizes are tuned for 1280 px wide video
   bakedVersion: -1,
   landmarker: null,
@@ -71,6 +73,7 @@ function refreshToolbar() {
     const [kind, value] = b.dataset.action.split(":");
     if (kind === "color") b.setAttribute("aria-pressed", String(+value === state.color));
     if (kind === "size") b.setAttribute("aria-pressed", String(+value === state.brush));
+    if (kind === "snap") b.setAttribute("aria-pressed", String(state.snapping));
   }
 }
 
@@ -81,6 +84,10 @@ function runAction(action) {
   else if (kind === "undo") toast(drawing.undo() ? "Undo" : "Nothing to undo");
   else if (kind === "clear") { drawing.clear(); toast("Cleared"); }
   else if (kind === "save") savePng();
+  else if (kind === "snap") {
+    state.snapping = !state.snapping;
+    toast(`Shape snapping ${state.snapping ? "on" : "off"}`);
+  }
   refreshToolbar();
 }
 
@@ -94,6 +101,7 @@ window.addEventListener("keydown", (e) => {
   if (key === "u") runAction("undo");
   else if (key === "c") runAction("clear");
   else if (key === "s") runAction("save");
+  else if (key === "g") runAction("snap");
 });
 
 /** Elements as rects in canvas pixels, for hit-testing the hand cursor. */
@@ -126,6 +134,18 @@ function toast(text) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 1400);
+}
+
+/** Finish the current stroke; if it looks like a shape, swap in a clean one. */
+function finishStroke() {
+  const stroke = drawing.endStroke();
+  if (!stroke || stroke.eraser || !state.snapping) return;
+  snapLastStroke(drawing, {
+    minSize: config.shapeMinSize * state.scale,
+    tolerance: config.shapeTolerance,
+    axisSnapDeg: config.shapeAxisSnapDeg,
+    spacing: 6 * state.scale,
+  });
 }
 
 // --- saving ----------------------------------------------------------------
@@ -262,7 +282,7 @@ function frame() {
     // Only add points when this frame agrees (not during a dropout or a pending switch).
     if (settled) drawing.addPoint(cursor);
   } else {
-    drawing.endStroke();
+    finishStroke();
   }
 
   render(landmarks, gesture, cursor);

@@ -17,9 +17,10 @@ export class Drawing {
     return this.current !== null && this.current.eraser;
   }
 
-  beginStroke({ color, size, eraser = false }) {
+  /** Start a stroke. Extra style fields (e.g. a brush name) are kept on the stroke. */
+  beginStroke({ color, size, eraser = false, ...style }) {
     this.endStroke();
-    this.current = { color, size, eraser, points: [] };
+    this.current = { ...style, color, size, eraser, points: [] };
   }
 
   addPoint(point) {

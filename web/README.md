@@ -15,8 +15,14 @@ leaves the device.
 | 🖐️ Open palm | Erase under the palm |
 | 👉 Point at a toolbar button | Index, or index + middle, for 0.6 s: a ring fills and the button is pressed. The app never paints on the toolbar |
 
-Toolbar: 7 colors, 3 brush sizes, undo, clear, download PNG. Buttons also work with a
-mouse or touch, and keys `U` (undo), `C` (clear), `S` (download).
+Toolbar: 7 colors, 3 brush sizes, shape snapping, undo, clear, download PNG. Buttons also
+work with a mouse or touch, and keys `U` (undo), `C` (clear), `S` (download), `G` (shape
+snapping on/off).
+
+**Shape snapping** (on by default): when you finish a stroke that looks like a line,
+circle, ellipse, rectangle or triangle, it is replaced with a clean version in the same
+color and size. Undo removes the shape. Scribbles are left alone. Same rules and
+thresholds as the Python app (`js/shapes.js` is a port of `src/airdraw/shapes/`).
 
 ## Run locally
 
@@ -49,6 +55,7 @@ js/one-euro.js          One Euro filter for the cursor
 js/pipeline.js          landmarks -> debounced gesture + smoothed cursor, lost-hand grace period
 js/dwell.js             toolbar hit-testing, dwell-to-select timing, ToolbarDwell (per-frame toolbar logic)
 js/drawing.js           strokes, undo, clear, rendering helpers
+js/shapes.js            shape snapping: recognize, shapeToPoints, snapLastStroke
 tests/                  node --test suites; handmaker.js builds fake hands like tests/handmaker.py
 ```
 
